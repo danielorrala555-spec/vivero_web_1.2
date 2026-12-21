@@ -153,6 +153,10 @@ async function cargarContacto() {
         const enlace = $('whatsapp-general');
         enlace.hidden = !numero;
         if (numero) enlace.href = urlWhatsapp(numero, 'Hola, quisiera consultar sobre sus plantas.');
+        const flotante = $('whatsapp-flotante');
+        flotante.href = numero ? enlace.href : '#contacto';
+        if (numero) { flotante.target = '_blank'; flotante.rel = 'noopener noreferrer'; }
+        else { flotante.removeAttribute('target'); flotante.removeAttribute('rel'); }
         $('aviso-contacto').textContent = numero ? '' : 'El número de WhatsApp aún no está configurado.';
         mostrarRedes(datos);
         if (sesionAdmin) {
@@ -805,7 +809,7 @@ $('imagen-portada').addEventListener('change', () => {
 });
 
 async function subirImagenPortada(file) {
-    return subirFoto(file, { carpeta: 'portada', maxWidth: 1920, maxHeight: 1080, quality: 0.85 });
+    return subirFoto(file, { carpeta: 'portada', maxWidth: 1600, maxHeight: 1800, quality: 0.85 });
 }
 
 $('portada-form').addEventListener('submit', async (e) => {

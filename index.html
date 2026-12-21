@@ -4,7 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Vivero | Catálogo de plantas</title>
+        <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
         <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="assets/public-v13.css">
 
         <style>
             .password-recovery-button {
@@ -45,7 +47,7 @@
     </header>
     <main>
         <section class="hero" id="inicio">
-            <img id="imagen-portada-publica" class="hero-image" alt="" hidden>
+            <div class="hero-visual"><img class="hero-fallback" src="assets/planta-portada.svg" alt="" fetchpriority="high"><img id="imagen-portada-publica" class="hero-image" alt="Planta de portada" fetchpriority="high" hidden></div>
             <div class="hero-content">
                 <p class="eyebrow">NATURALEZA PARA TU ESPACIO</p>
                 <h1 id="titulo-portada-publico">Encuentra la planta ideal para ti</h1>
@@ -99,7 +101,7 @@
             </header>
             <div class="about-layout">
                 <div class="about-image-wrap">
-                    <img id="imagen-nosotros-publica" class="about-image" alt="Sobre nuestro vivero" hidden>
+                    <img id="imagen-nosotros-publica" class="about-image" loading="lazy" decoding="async" alt="Sobre nuestro vivero" hidden>
                     <div id="imagen-nosotros-vacia" class="about-image-placeholder">Nuestro vivero</div>
                 </div>
                 <div class="about-copy">
@@ -118,6 +120,7 @@
             <div id="social-links-footer" class="social-cards" aria-label="Redes sociales" hidden></div>
         </section>
     </main>
+    <a id="whatsapp-flotante" class="whatsapp-float" href="#contacto" aria-label="Contacto por WhatsApp"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4Z"/><path d="M8 7.5c-2 2 3 8 6 8.5l2-1.8-3-1.5-1 1c-1.5-.7-2.5-1.8-3-3l1-1-1.5-2.5Z"/></svg><span>WhatsApp</span></a>
     <footer>Vivero Natural · Catálogo informativo · Sin pagos en línea</footer>
 <dialog id="login-dialog">
     <form id="login-form" class="dialog-form">
@@ -254,7 +257,7 @@
           <input id="imagen-portada" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
         </label>
         <img id="vista-imagen-portada" class="cover-preview" alt="Vista previa de la imagen de portada" hidden>
-        <p class="muted">Una sola imagen principal. Máximo 5 MB.</p>
+        <p class="muted">Una sola imagen principal. Máximo 5 MB. Recomendado: PNG o WebP vertical con fondo transparente.</p>
       </div>
     </div>
     <div class="actions">
@@ -359,5 +362,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabaseClient.js"></script>
 <script src="app.js" defer></script>
+<script src="assets/public-v13.js" defer></script>
 </body>
 </html>
