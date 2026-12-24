@@ -1451,3 +1451,64 @@ body.admin-preview.admin-returning #admin-panel {
 @media(prefers-reduced-motion: reduce) {
     .vivero-carousel-card { transition: none; }
 }
+
+/* Controles visuales de identidad, aislados del resto del administrador. */
+#contacto-form .theme-picker{border:0;padding:0;margin:0 0 24px;min-width:0}#contacto-form .theme-picker legend{font-weight:700;margin-bottom:12px}#contacto-form [hidden]{display:none!important}#contacto-form .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:12px}#contacto-form .theme-option{position:relative;text-align:left;display:grid;gap:7px;padding:10px;background:#f9faf6;color:#263b2c;border:2px solid #c8d3c4;border-radius:12px;cursor:pointer;font:inherit}#contacto-form .theme-option[aria-pressed=true]{border-color:#a47d39;box-shadow:0 0 0 2px #e8d5a4}#contacto-form .theme-option[aria-pressed=true]::after{content:'✓';position:absolute;right:14px;top:14px;border-radius:50%;background:#386449;color:white;width:22px;height:22px;text-align:center}#contacto-form .theme-swatches{display:flex;height:42px;overflow:hidden;border-radius:6px}#contacto-form .theme-swatches i{flex:1}#contacto-form .theme-option small{color:#536354;font-size:12px}#contacto-form .logo-editor{padding:16px;background:#f7f9f3;color:#263b2c;border:1px solid #c8d3c4;border-radius:12px;margin-bottom:24px}#contacto-form .logo-card{max-width:250px;border:1px solid #c8d3c4;background:#fff;border-radius:10px;padding:10px;margin:12px 0;display:grid;gap:10px}#contacto-form .logo-stage{height:150px;background:#e9eee7;border-radius:8px;display:grid;place-items:center}#contacto-form #logo-preview{width:100%;height:150px;object-fit:contain;background:transparent}#contacto-form .logo-actions{display:flex;gap:8px;flex-wrap:wrap}#contacto-form .logo-actions button{border:0;border-radius:7px;padding:9px 12px;color:white;font:inherit;font-weight:600;cursor:pointer}#logo-reemplazar{background:#32618a}#logo-eliminar{background:#b74343}#logo-eliminar:disabled{opacity:.45;cursor:default}#contacto-form .logo-check{display:flex;align-items:center;gap:9px;margin:12px 0}#contacto-form #logo-retirar{width:18px;height:18px;margin:0;accent-color:#386449;flex:none}#contacto-form .logo-editor .muted{color:#536354}@media(max-width:480px){#contacto-form .theme-options{grid-template-columns:1fr}}
+
+/* Administrador: bosque profundo y cristal discreto. No modifica las tarjetas de tema. */
+body.admin-mode:not(.admin-preview){background:radial-gradient(ellipse at 90% 0%,#344e43 0%,#142b22 38%,#0b1b15 85%);min-height:100vh;color:#edf5ee}
+body.admin-mode:not(.admin-preview) #admin-panel{background:linear-gradient(135deg,#142b23e8,#0d211be8);border:1px solid #466456;box-shadow:0 18px 55px #0004;color:#edf5ee}
+#admin-panel .admin-heading h2{color:#f2f6ef;font-family:Georgia,serif;font-weight:600}
+#admin-panel .admin-heading .eyebrow{color:#a9c7b6}
+#admin-panel .admin-nav{gap:10px;padding:12px 0;border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16}
+#admin-panel .admin-nav button{background:#ffffff09;border:1px solid #587365;color:#e5f0e8;border-radius:8px}
+#admin-panel .admin-nav button:hover,#admin-panel .admin-nav button.active{background:#245b46;border-color:#77aa92;color:#fff;box-shadow:0 3px 12px #0002}
+#admin-panel .editor{background:linear-gradient(125deg,#ffffff0d,#ffffff04);border:1px solid #476356;color:#e9f2eb;box-shadow:0 10px 30px #0002,inset 0 1px 0 #ffffff09;backdrop-filter:blur(12px)}
+#admin-panel .editor>h3,#admin-panel .editor .social-editor-title{color:#f0f5ee;border-color:#ffffff22}
+#admin-panel .editor label{color:#e1ece4}
+#admin-panel .editor .muted,#admin-panel .editor .social-editor-title small{color:#b6c9bd}
+#admin-panel .editor input:not([type=file]):not([type=checkbox]):not([type=radio]),#admin-panel .editor select,#admin-panel .editor textarea,#admin-panel .admin-tools input,#admin-panel .admin-tools select{background:#10271f;color:#edf5ee;border-color:#547164;color-scheme:dark;box-shadow:none}
+#admin-panel .editor input:not([type=file]):focus,#admin-panel .editor select:focus,#admin-panel .editor textarea:focus{border-color:#8bbba3;box-shadow:0 0 0 3px #8bbba325}
+#admin-panel input::placeholder,#admin-panel textarea::placeholder{color:#a9bdb0}
+#admin-panel .editor input[type=file]{background:#142d23;color:#c7dbce;border-color:#648473}
+#admin-panel .editor input[type=file]::file-selector-button,#admin-panel .editor button.btn,#admin-panel .admin-tools .btn,#admin-panel .btn-preview{background:linear-gradient(135deg,#287357,#20513f);border:1px solid #5c987d;color:#fff;box-shadow:0 3px 12px #0002}
+#admin-panel .editor .actions button:not(.btn){background:#243d32;color:#e3eee6;border-color:#587365}
+#admin-panel .editor .actions button:not(.btn):hover{background:#345447}
+#admin-panel .editor .phone-prefix{background:#243d32;color:#e3eee6;border-color:#587365}
+#admin-panel .table-scroll{background:#ffffff06;border:1px solid #476356;border-radius:12px}
+#admin-panel th{background:#203c30;color:#e6f1e9}
+#admin-panel td{border-color:#ffffff18;color:#e1ece4}
+#admin-panel #contacto-form .logo-editor{background:#ffffff06;color:#e9f2eb;border-color:#476356}
+#admin-panel #contacto-form .logo-card{background:#20372d;color:#e9f2eb;border-color:#476356}
+#admin-panel #contacto-form .logo-editor .muted{color:#b6c9bd}
+#admin-panel button:focus-visible{outline:2px solid #b3d7c1;outline-offset:3px}
+
+/* V4: iluminación botánica cálida; conserva geometría de tarjetas. */
+body.admin-mode:not(.admin-preview){background:radial-gradient(ellipse at 93% 4%,#427c50 0%,transparent 38%),radial-gradient(ellipse at 3% 80%,#315c36 0%,transparent 42%),linear-gradient(135deg,#102c20,#173e2c 55%,#10291e);background-attachment:fixed}
+body.admin-mode:not(.admin-preview) #admin-panel{background:radial-gradient(ellipse at 100% 0%,#6ca66b25,transparent 48%),linear-gradient(135deg,#173c2be8,#214b36d9);border-color:#729b75;box-shadow:0 18px 55px #071d164d}
+#admin-panel .admin-heading .eyebrow{color:#bce3b1}
+#admin-panel .admin-nav{background:#b5e5b00b;border-radius:10px}
+#admin-panel .admin-nav button{background:#8fcf9c12;border-color:#72977e}
+#admin-panel .admin-nav button.active{background:#337e58;border-color:#e0bd73;box-shadow:0 0 13px #e0bd7333}
+#admin-panel .editor{background:radial-gradient(ellipse at 95% 0%,#a1d49a1f,transparent 55%),linear-gradient(125deg,#38654c,#254936);border-color:#71947a;box-shadow:0 10px 30px #071d1633,inset 0 1px 0 #ffffff16}
+#admin-panel .editor .muted,#admin-panel .editor .social-editor-title small{color:#d0e2ce}
+#admin-panel .editor button.btn,#admin-panel .admin-tools .btn,#admin-panel .btn-preview,#admin-panel #logo-reemplazar{background:linear-gradient(135deg,#16875d,#176044);border-color:#71c397;color:#fff}
+#admin-panel #contacto-form .theme-option{background:linear-gradient(135deg,#426d55,#305440);color:#f4faf1;border-color:#7d9e83}
+#admin-panel #contacto-form .theme-option small{color:#d0e2ce}
+#admin-panel #contacto-form .theme-option[aria-pressed=true]{background:linear-gradient(135deg,#244d38,#173c2b);border-color:#e3bb6d;box-shadow:0 0 0 2px #e3bb6d30,0 0 16px #e3bb6d35}
+#admin-panel #contacto-form .logo-editor{background:#a1d49a0d;border-color:#71947a}
+#admin-panel #contacto-form .logo-card{background:#42654d;border-color:#71947a}
+#admin-panel #contacto-form .logo-editor .muted{color:#d0e2ce}
+#admin-panel .social-facebook .social-field-label{color:#9bc9ff}#admin-panel .social-instagram .social-field-label{color:#ffacd1}#admin-panel .social-tiktok .social-field-label{color:#8cf4e8}
+
+/* V5: luz ambiental exterior, centro bosque profundo. */
+body.admin-mode:not(.admin-preview){background:radial-gradient(ellipse at 17% 8%,#587468 0%,#354e43 17%,transparent 45%),radial-gradient(ellipse at 52% 105%,#8c8045 0%,#514e30 15%,transparent 43%),radial-gradient(ellipse at 98% 38%,#304b40,transparent 48%),linear-gradient(135deg,#172c24,#10241b 65%,#1b3026);background-attachment:fixed}
+body.admin-mode:not(.admin-preview) #admin-panel{background:linear-gradient(145deg,#0d2018f5,#142c23f5);border-color:#39594a;box-shadow:0 20px 60px #07150e88}
+#admin-panel .admin-nav{background:#1b392b80}
+#admin-panel .admin-nav button{background:#183629;border-color:#385b49}
+#admin-panel .admin-nav button.active{background:#20664a;border-color:#d4a654;box-shadow:0 0 12px #d4a65426}
+#admin-panel .editor{background:linear-gradient(135deg,#142c23,#10251c);border-color:#365447;box-shadow:0 10px 30px #07150e30,inset 0 1px 0 #ffffff09}
+#admin-panel #contacto-form .theme-option{background:linear-gradient(135deg,#254b38,#1b382b);border-color:#41644e;color:#f4faf1}
+#admin-panel #contacto-form .theme-option[aria-pressed=true]{background:linear-gradient(135deg,#173d2a,#122c20);border-color:#d4a654;box-shadow:0 0 0 1px #d4a65450,0 0 14px #d4a65430}
+#admin-panel #contacto-form .logo-editor{background:#1b382b80;border-color:#365447}
+#admin-panel #contacto-form .logo-card{background:#244334;border-color:#41644e}

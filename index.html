@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Vivero | Catálogo de plantas</title>
         <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-        <link rel="stylesheet" href="styles.css">
-        <link rel="stylesheet" href="assets/public-v13.css">
+        <link rel="stylesheet" href="styles.css?v=5">
+        <link rel="stylesheet" href="assets/public-v13.css?v=3">
 
         <style>
             .password-recovery-button {
@@ -35,7 +35,7 @@
     </head>
 <body>
     <header class="header">
-        <a class="brand" href="#inicio">VIVERO <span>NATURAL</span></a>
+        <a class="brand" href="#inicio"><img id="logo-publico" alt="" hidden><span class="brand-name">VIVERO <span>NATURAL</span></span></a>
         <nav>
             <a href="#catalogo">Plantas</a>
             <a href="#nosotros">Nosotros</a>
@@ -182,7 +182,7 @@
         <button data-panel="portada">Editar portada</button>
         <button data-panel="nosotros">Editar sobre nosotros</button>
         <button data-panel="vivero">Conoce nuestro vivero</button>
-        <button data-panel="contacto">Contacto</button>
+        <button data-panel="contacto">General y contacto</button>
     </nav>
     <div id="panel-productos">
         <div class="admin-tools">
@@ -318,6 +318,21 @@
 </div>
 <div id="panel-contacto" hidden>
   <form id="contacto-form" class="editor">
+    <h3>Apariencia e identidad visual</h3>
+    <fieldset class="theme-picker"><legend>Tema de la página</legend>
+      <select id="tema-web" hidden aria-label="Tema de la página"><option value="claro">Modo claro</option><option value="oscuro">Modo oscuro</option></select>
+      <div class="theme-options" role="group" aria-label="Seleccionar tema">
+        <button type="button" class="theme-option" data-theme-choice="claro" aria-pressed="false"><span class="theme-swatches"><i style="background:#386449"></i><i style="background:#f5f5ed"></i><i style="background:#d8b16c"></i></span><strong>Natural minimalista</strong><small>Verde · blanco · crema</small></button>
+        <button type="button" class="theme-option" data-theme-choice="oscuro" aria-pressed="false"><span class="theme-swatches"><i style="background:#101713"></i><i style="background:#253c30"></i><i style="background:#d8b16c"></i></span><strong>Bosque oscuro premium</strong><small>Verde oscuro · negro · dorado</small></button>
+      </div>
+    </fieldset>
+    <div class="logo-editor"><strong>Logo del vivero (PNG, JPG o WebP)</strong>
+      <input id="logo-archivo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="logo-card"><div class="logo-stage"><img id="logo-preview" alt="Vista previa del logo" hidden><span id="logo-empty">Sin logo</span></div>
+        <small id="logo-caption">Imagen actual</small><div class="logo-actions"><button type="button" id="logo-reemplazar">Reemplazar</button><button type="button" id="logo-eliminar">Eliminar</button></div></div>
+      <label class="logo-check"><input id="logo-retirar" type="checkbox"> No mostrar ningún logo</label>
+      <p class="muted">Los cambios se publican al guardar. Se recomienda PNG transparente.</p>
+    </div>
     <h3>WhatsApp del vivero</h3>
     <label>Número de WhatsApp (obligatorio)
       <div class="phone-input">
@@ -350,7 +365,7 @@
     </label>
     <p class="muted">Las redes que dejes vacías no aparecerán en la página pública.</p>
     <div class="actions">
-      <button class="btn" type="submit">Guardar contacto</button>
+      <button class="btn" type="submit">Guardar configuración</button>
       <button id="cancelar-contacto" type="button">Cancelar</button>
     </div>
     <p id="estado-contacto" role="status"></p>
@@ -361,7 +376,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabaseClient.js"></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=4" defer></script>
 <script src="assets/public-v13.js" defer></script>
 </body>
 </html>

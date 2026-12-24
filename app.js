@@ -134,7 +134,7 @@ async function obtenerContacto() {
     if (MODO_DEMO) return { whatsapp: demo.whatsapp, facebook: '', instagram: '', tiktok: '' };
     const { data, error } = await supabaseClient
         .from('configuracion')
-        .select('whatsapp, facebook, instagram, tiktok')
+        .select('whatsapp, facebook, instagram, tiktok, tema_web, logo_web_url')
         .eq('id', 1)
         .maybeSingle();
     if (error) throw error;
@@ -147,8 +147,9 @@ async function cargarContacto() {
             whatsapp: datos.whatsapp || '',
             facebook: datos.facebook || '',
             instagram: datos.instagram || '',
-            tiktok: datos.tiktok || ''
+            tiktok: datos.tiktok || '', tema_web: datos.tema_web || 'claro', logo_web_url: datos.logo_web_url || ''
         };
+        aplicarIdentidad(contactoActual);
         const numero = contactoActual.whatsapp;
         const enlace = $('whatsapp-general');
         enlace.hidden = !numero;
@@ -164,6 +165,7 @@ async function cargarContacto() {
             $('url-facebook').value = datos.facebook || '';
             $('url-instagram').value = datos.instagram || '';
             $('url-tiktok').value = datos.tiktok || '';
+            restaurarIdentidad();
         }
     } catch (e) {
         $('aviso-contacto').textContent = 'No se pudo cargar el contacto.';
@@ -622,7 +624,7 @@ async function comprimirImagen(file, opciones = {}) {
     const height = Math.max(1, Math.round(bitmap.height * ratio));
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: opciones.alpha === true });
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close?.();
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
@@ -1286,7 +1288,53 @@ $('numero-whatsapp').addEventListener('input', () => {
     campo.value = digitos.slice(0, 10);
 });
 
+function aplicarIdentidad(datos) {
+    document.documentElement.dataset.temaWeb = datos.tema_web === 'oscuro' ? 'oscuro' : 'claro';
+    const img = $('logo-publico');
+    img.hidden = !datos.logo_web_url;
+    if (datos.logo_web_url) img.src = datos.logo_web_url; else img.removeAttribute('src');
+}
+let logoPreviewTemporal = '';
+function restaurarIdentidad() {
+    $('tema-web').value = contactoActual.tema_web || 'claro';
+    actualizarSelectorTema();
+    $('logo-archivo').value = '';
+    $('logo-retirar').checked = false;
+    actualizarPreviewLogo();
+}
+function actualizarPreviewLogo() {
+    if (logoPreviewTemporal) URL.revokeObjectURL(logoPreviewTemporal);
+    logoPreviewTemporal = '';
+    const file = $('logo-archivo').files[0];
+    if (file && !$('logo-retirar').checked) logoPreviewTemporal = URL.createObjectURL(file);
+    const url = $('logo-retirar').checked ? '' : (logoPreviewTemporal || contactoActual.logo_web_url || '');
+    const img = $('logo-preview'); img.hidden = !url;
+    if (url) img.src = url; else img.removeAttribute('src');
+    $('logo-empty').hidden = !!url;
+    $('logo-caption').textContent = url ? (file ? 'Nueva imagen' : 'Imagen actual') : 'Sin logo';
+    $('logo-reemplazar').textContent = url ? 'Reemplazar' : 'Seleccionar imagen';
+    $('logo-eliminar').disabled = !url;
+}
+function actualizarSelectorTema() {
+    document.querySelectorAll('[data-theme-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === $('tema-web').value)));
+}
+document.querySelectorAll('[data-theme-choice]').forEach(b => b.addEventListener('click', () => { $('tema-web').value = b.dataset.themeChoice; actualizarSelectorTema(); }));
+$('logo-reemplazar').addEventListener('click', () => $('logo-archivo').click());
+$('logo-eliminar').addEventListener('click', () => { $('logo-archivo').value = ''; $('logo-retirar').checked = true; actualizarPreviewLogo(); });
+actualizarSelectorTema();
+$('logo-archivo').addEventListener('change', () => { $('logo-retirar').checked = false; actualizarPreviewLogo(); });
+$('logo-retirar').addEventListener('change', actualizarPreviewLogo);
+async function subirLogoWeb(file) {
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error('Formato de logo no admitido.');
+    const optimizada = await comprimirImagen(file, {maxWidth:512,maxHeight:512,quality:.9,alpha:true});
+    const ruta = `galeria/logo-${crypto.randomUUID()}.webp`;
+    const bucket = supabaseClient.storage.from(VIVERO_BUCKET);
+    const {error} = await bucket.upload(ruta, optimizada, {contentType:'image/webp',upsert:false});
+    if (error) throw error;
+    return bucket.getPublicUrl(ruta).data.publicUrl;
+}
 function cancelarEdicionContacto() {
+    restaurarIdentidad();
     $('numero-whatsapp').value = numeroLocalEcuador(contactoActual.whatsapp);
     $('url-facebook').value = contactoActual.facebook || '';
     $('url-instagram').value = contactoActual.instagram || '';
@@ -1309,15 +1357,19 @@ $('contacto-form').addEventListener('submit', async (e) => {
             ? normalizarNumeroEcuador(numeroIngresado)
             : (datosAnteriores.whatsapp || '');
         if (!whatsapp) throw Error('El número de WhatsApp es obligatorio. Ingresa un número que comience por 09.');
-        const facebook = validarUrlRed($('url-facebook').value, 'facebook') || null;
-        const instagram = validarUrlRed($('url-instagram').value, 'instagram') || null;
-        const tiktok = validarUrlRed($('url-tiktok').value, 'tiktok') || null;
+        const facebook = validarUrlRed($('url-facebook').value, 'facebook');
+        const instagram = validarUrlRed($('url-instagram').value, 'instagram');
+        const tiktok = validarUrlRed($('url-tiktok').value, 'tiktok');
+        const tema_web = $('tema-web').value;
+        let logo_web_url = datosAnteriores.logo_web_url || null;
+        if ($('logo-retirar').checked) logo_web_url = null;
+        else if ($('logo-archivo').files[0]) logo_web_url = await subirLogoWeb($('logo-archivo').files[0]);
         const { error } = await supabaseClient
             .from('configuracion')
-            .update({ whatsapp, facebook, instagram, tiktok })
+            .update({ whatsapp, facebook, instagram, tiktok, tema_web, logo_web_url })
             .eq('id', 1);
         if (error) throw error;
-        $('estado-contacto').textContent = 'Contacto actualizado correctamente.';
+        $('estado-contacto').textContent = 'Configuración actualizada correctamente.';
         await cargarContacto();
     } catch (e) {
         $('estado-contacto').textContent = e.message || 'No se pudo guardar el contacto.';
