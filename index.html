@@ -6,7 +6,7 @@
         <title>Vivero | Catálogo de plantas</title>
         <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
         <link rel="stylesheet" href="styles.css?v=5">
-        <link rel="stylesheet" href="assets/public-v13.css?v=3">
+        <link rel="stylesheet" href="assets/public-v13.css?v=1.4.3">
 
         <style>
             .password-recovery-button {
@@ -112,12 +112,14 @@
         </section>
 
         <section class="section" id="contacto">
-            <p class="eyebrow">CONTACTO</p>
-            <h2>¿Buscas una planta?</h2>
-            <p>Escríbenos para consultar disponibilidad, precios y entrega.</p>
-            <a id="whatsapp-general" class="btn" target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
-            <p id="aviso-contacto" class="muted"></p>
-            <div id="social-links-footer" class="social-cards" aria-label="Redes sociales" hidden></div>
+            <p class="eyebrow">CONTACTO · VEN A CONOCERNOS</p>
+            <h2>¿Buscas una planta? Visítanos o contáctanos</h2>
+            <p class="contact-intro">Consulta disponibilidad, precios y entregas, o ven a conocer nuestro vivero.</p>
+            <div class="contact-grid">
+              <article class="contact-card"><h3>Servicios y atención</h3><p class="contact-label">WhatsApp / Teléfono</p><p id="contact-number"></p><div id="contact-hours" hidden><p class="contact-label">Horarios de atención</p><p id="location-hours"></p></div><a id="whatsapp-general" class="btn" target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a><p id="aviso-contacto" class="muted"></p><div id="social-links-footer" class="social-cards" aria-label="Redes sociales" hidden></div></article>
+              <article class="contact-card" id="ubicacion" hidden><h3 id="location-title">Nuestra ubicación</h3><p id="location-description"></p><p class="contact-label">Dirección</p><p id="location-address"></p><div id="location-reference-wrap" hidden><p class="contact-label">Referencia</p><p id="location-reference"></p></div><a id="location-directions" class="contact-directions" target="_blank" rel="noopener noreferrer" hidden>Cómo llegar · Google Maps</a></article>
+              <article class="contact-card" id="location-map-card" hidden><h3>Mapa de ubicación</h3><iframe id="location-map" title="Mapa del vivero" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe><div id="location-map-placeholder"><img src="assets/botanica.svg" alt="" loading="lazy"><p>Mapa próximamente</p><small>Ubicación de ejemplo · sin mapa configurado</small></div></article>
+            </div>
         </section>
     </main>
     <a id="whatsapp-flotante" class="whatsapp-float" href="#contacto" aria-label="Contacto por WhatsApp"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4Z"/><path d="M8 7.5c-2 2 3 8 6 8.5l2-1.8-3-1.5-1 1c-1.5-.7-2.5-1.8-3-3l1-1-1.5-2.5Z"/></svg><span>WhatsApp</span></a>
@@ -182,6 +184,7 @@
         <button data-panel="portada">Editar portada</button>
         <button data-panel="nosotros">Editar sobre nosotros</button>
         <button data-panel="vivero">Conoce nuestro vivero</button>
+        <button data-panel="ubicacion">Ubicación</button>
         <button data-panel="contacto">General y contacto</button>
     </nav>
     <div id="panel-productos">
@@ -316,6 +319,7 @@
     <p id="mensaje-vivero" role="status"></p>
   </form>
 </div>
+<div id="panel-ubicacion" hidden><form id="ubicacion-form" class="editor"><h3>Ubicación del vivero</h3><p class="muted">Puedes publicar la dirección y horarios sin configurar un mapa.</p><label>Título<input id="ub-titulo" type="text" required></label><label>Descripción<textarea id="ub-descripcion" rows="3"></textarea></label><label>Dirección<input id="ub-direccion" type="text"></label><label>Referencia<input id="ub-referencia" type="text"></label><label>Horarios<textarea id="ub-horario" rows="3"></textarea></label><label>Enlace de Google Maps (opcional)<input id="ub-google_maps_url" type="url"></label><label>Código HTML o URL del mapa (opcional)<textarea id="ub-google_maps_embed" rows="4" placeholder="Pega aquí el HTML completo o la URL del mapa" aria-describedby="ub-map-help ub-map-feedback"></textarea></label><p id="ub-map-help" class="muted">Google Maps → Compartir → Incorporar un mapa → Copiar HTML. Pega el código completo; no necesitas editarlo.</p><div class="ub-preview"><h4>Vista previa del mapa</h4><p id="ub-map-feedback" role="status">El mapa aparecerá al pegar un código válido.</p><iframe id="ub-map-preview" title="Vista previa de Google Maps" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" hidden></iframe></div><label class="location-check"><input type="checkbox" id="ub-visible"> Mostrar sección en la página pública</label><div class="actions"><button class="btn" type="submit" disabled>Guardar ubicación</button><button type="button" id="ub-cancel">Cancelar</button></div><p id="ub-status" role="status"></p></form></div>
 <div id="panel-contacto" hidden>
   <form id="contacto-form" class="editor">
     <h3>Apariencia e identidad visual</h3>
@@ -376,7 +380,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabaseClient.js"></script>
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=6" defer></script>
 <script src="assets/public-v13.js" defer></script>
 </body>
 </html>

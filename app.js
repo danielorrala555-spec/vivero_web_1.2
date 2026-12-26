@@ -42,6 +42,7 @@ async function cerrarSesionAdmin(porInactividad = false) {
         if (error) console.error('No se pudo cerrar la sesión administrativa:', error);
     }
 
+    await cargarUbicacionPublica();
     if (porInactividad) {
         alert('El panel de administración se cerró por 3 minutos de inactividad. Para volver a administrarlo, ingresa nuevamente.');
     }
@@ -151,6 +152,7 @@ async function cargarContacto() {
         };
         aplicarIdentidad(contactoActual);
         const numero = contactoActual.whatsapp;
+        $('contact-number').textContent = numero ? `+${String(numero).replace(/[^0-9]/g, "")}` : "Por configurar";
         const enlace = $('whatsapp-general');
         enlace.hidden = !numero;
         if (numero) enlace.href = urlWhatsapp(numero, 'Hola, quisiera consultar sobre sus plantas.');
@@ -393,7 +395,7 @@ async function abrirPanel() { document.body.classList.remove('admin-preview'); $
         getComputedStyle(document.documentElement).getPropertyValue('--admin-panel-top-limit')
     ) || 180;
     const posicionPanelAdmin = $('admin-panel').getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: Math.max(0, posicionPanelAdmin - margenSuperiorAdmin), behavior: 'smooth' }); await Promise.all([cargarAdmin(), cargarContacto()]); }
+    window.scrollTo({ top: Math.max(0, posicionPanelAdmin - margenSuperiorAdmin), behavior: 'smooth' }); await Promise.all([cargarAdmin(), cargarContacto(), cargarUbicacionPublica(), ...(!$("panel-ubicacion").hidden ? [cargarUbicacionAdmin()] : [])]); }
 $('abrir-admin').addEventListener('click', async () => { if (await verificarAdmin())
     return abrirPanel(); $('modo-demo').textContent = MODO_DEMO ? 'Modo demostración: puedes ver el catálogo, pero necesitas configurar Supabase para administrar y guardar datos reales.' : ''; $('login-dialog').showModal(); });
 $('cerrar-login').addEventListener('click', () => $('login-dialog').close());
@@ -474,6 +476,8 @@ document.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click
     $('panel-nosotros').hidden = b.dataset.panel !== 'nosotros';
     $('panel-vivero').hidden = b.dataset.panel !== 'vivero';
     $('panel-contacto').hidden = b.dataset.panel !== 'contacto';
+    $('panel-ubicacion').hidden = b.dataset.panel !== 'ubicacion';
+    if (b.dataset.panel === 'ubicacion') cargarUbicacionAdmin();
     if (b.dataset.panel === 'portada') cargarPortadaAdmin();
     if (b.dataset.panel === 'nosotros') cargarNosotrosAdmin();
     if (b.dataset.panel === 'vivero') cargarPresentacionViveroAdmin();
@@ -1378,6 +1382,72 @@ $('contacto-form').addEventListener('submit', async (e) => {
         boton.disabled = false;
     }
 });
+const camposUbicacion = ['titulo','descripcion','direccion','referencia','horario','google_maps_url','google_maps_embed'];
+let ubicacionEditada = null;
+function mapaSeguro(valor, embed = false) {
+    try { const u = new URL(valor); if (u.protocol !== 'https:' || u.username || u.password || u.port) return '';
+        if (embed) return ['www.google.com','maps.google.com'].includes(u.hostname) && u.pathname === '/maps/embed' ? u.href : '';
+        return (['www.google.com','google.com','maps.google.com'].includes(u.hostname) && u.pathname.startsWith('/maps') || u.hostname === 'maps.app.goo.gl' || u.hostname === 'goo.gl' && u.pathname.startsWith('/maps/')) ? u.href : '';
+    } catch { return ''; }
+}
+function extraerMapaIncrustado(valor) {
+    const texto = valor.trim();
+    if (!texto) return '';
+    // Solo extraemos el atributo src; nunca insertamos el HTML recibido en el DOM.
+    const iframe = texto.match(/^<iframe\b([^>]*)>[\s]*<\/iframe\s*>$/i);
+    const atributo = iframe && iframe[1].match(/(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const url = atributo ? (atributo[1] ?? atributo[2]).replace(/&amp;/g, '&') : texto;
+    return mapaSeguro(url, true);
+}
+function actualizarVistaMapa() {
+    const campo = $('ub-google_maps_embed');
+    const frame = $('ub-map-preview');
+    const texto = campo.value.trim();
+    const url = extraerMapaIncrustado(texto);
+    campo.setCustomValidity(texto && !url ? 'Pega el HTML de Incorporar un mapa o una URL HTTPS de Google Maps /maps/embed.' : '');
+    frame.hidden = !url;
+    if (url) { if (frame.getAttribute('src') !== url) frame.src = url; }
+    else frame.removeAttribute('src');
+    $('ub-map-feedback').textContent = url ? 'Formato válido. Vista previa del mapa:' : texto ? 'Código no válido. Usa Compartir → Incorporar un mapa → Copiar HTML.' : 'El mapa aparecerá al pegar un código válido.';
+}
+$('ub-google_maps_embed').addEventListener('input', actualizarVistaMapa);
+async function leerUbicacion() {
+    if (MODO_DEMO) return null;
+    const {data,error} = await supabaseClient.from('ubicacion').select('id,titulo,descripcion,direccion,referencia,horario,google_maps_url,google_maps_embed,visible').eq('id',1).maybeSingle();
+    if(error) throw error; return data;
+}
+function mostrarUbicacion(d) {
+    const visible = d?.visible === true;
+    for(const id of ['ubicacion','location-map-card','contact-hours']) $(id).hidden = !visible;
+    $('location-title').textContent = visible ? d.titulo || 'Nuestra ubicación' : '';
+    for(const [id,key] of [['location-description','descripcion'],['location-address','direccion'],['location-reference','referencia'],['location-hours','horario']]) $(id).textContent = visible ? d[key] || '' : '';
+    $('location-reference-wrap').hidden = !visible || !d.referencia;
+    $('contact-hours').hidden = !visible || !d.horario;
+    const url = visible ? mapaSeguro(d.google_maps_url) : '';
+    const embed = visible ? mapaSeguro(d.google_maps_embed,true) : '';
+    const link = $('location-directions'); link.hidden = !url; if(url) link.href=url; else link.removeAttribute('href');
+    const frame = $('location-map'); frame.hidden = !embed; if(embed) {if(frame.getAttribute('src')!==embed) frame.src=embed;} else frame.removeAttribute('src');
+    $('location-map-placeholder').hidden = Boolean(embed);
+}
+async function cargarUbicacionPublica() { try { mostrarUbicacion(await leerUbicacion()); } catch(e) { mostrarUbicacion(null); console.error('Ubicación:',e); } }
+function rellenarUbicacion(d) { for(const k of camposUbicacion) $('ub-'+k).value=d?.[k]||''; $('ub-visible').checked=Boolean(d?.visible); actualizarVistaMapa(); }
+async function cargarUbicacionAdmin() {
+    const boton=$('ubicacion-form').querySelector('[type=submit]'); boton.disabled=true; ubicacionEditada=null; rellenarUbicacion(null); $('ub-status').textContent='Cargando…';
+    try { if(!sesionAdmin) return; const d=await leerUbicacion(); if(!sesionAdmin) return; if(!d) throw new Error('No se encontró el registro de ubicación o no tienes permiso.'); ubicacionEditada=d; rellenarUbicacion(d); boton.disabled=false; $('ub-status').textContent=''; } catch(e) { $('ub-status').textContent=e.message; }
+}
+$('ub-cancel').addEventListener('click',()=>{rellenarUbicacion(ubicacionEditada); $('ub-status').textContent='Cambios descartados.';});
+$('ubicacion-form').addEventListener('submit',async e=>{
+    e.preventDefault(); if(!sesionAdmin || !ubicacionEditada) return;
+    const boton=e.currentTarget.querySelector('[type=submit]'); boton.disabled=true;
+    try { const d=Object.fromEntries(camposUbicacion.map(k=>[k,$('ub-'+k).value.trim()])); d.visible=$('ub-visible').checked;
+        if(!d.titulo || (d.visible && !d.direccion)) throw new Error('Completa el título y la dirección antes de publicar.');
+        if(d.google_maps_url && !mapaSeguro(d.google_maps_url)) throw new Error('Introduce un enlace HTTPS válido de Google Maps.');
+        if(d.google_maps_embed) { const url = extraerMapaIncrustado(d.google_maps_embed); if(!url) throw new Error('Pega un código de mapa válido de Google Maps.'); d.google_maps_embed = url; }
+        const {data,error}=await supabaseClient.from('ubicacion').update({...d,actualizado_en:new Date().toISOString()}).eq('id',1).select().single(); if(error) throw error;
+        ubicacionEditada=data; rellenarUbicacion(data); mostrarUbicacion(data); $('ub-status').textContent='Ubicación guardada correctamente.';
+    } catch(e) { $('ub-status').textContent=e.message; } finally { boton.disabled=!sesionAdmin; }
+});
+cargarUbicacionPublica();
 llenarCategorias();
 cargarPublico();
 cargarContacto();
