@@ -3,10 +3,21 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
+        <!-- Vista previa al compartir el enlace del sitio principal. -->
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Vivero Natural | Plantas para tu hogar y jardín">
+        <meta property="og:description" content="Plantas de interior y exterior para tu hogar, jardín u oficina. Mira el catálogo y consulta precios por WhatsApp.">
+        <meta property="og:url" content="https://viveroweb12.vercel.app/">
+        <meta property="og:image" content="https://viveroweb12.vercel.app/assets/vista-previa.jpg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="description" content="Plantas de interior y exterior para tu hogar, jardín u oficina. Mira el catálogo y consulta precios por WhatsApp.">
         <title>Vivero | Catálogo de plantas</title>
         <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-        <link rel="stylesheet" href="styles.css?v=5">
+        <link rel="stylesheet" href="styles.css?v=6">
         <link rel="stylesheet" href="assets/public-v13.css?v=1.4.3">
+        <link rel="stylesheet" href="assets/portada-scrub.css?v=2">
 
         <style>
             .password-recovery-button {
@@ -47,12 +58,16 @@
     </header>
     <main>
         <section class="hero" id="inicio">
+            <div class="hero-pin">
             <div class="hero-visual"><img class="hero-fallback" src="assets/planta-portada.svg" alt="" fetchpriority="high"><img id="imagen-portada-publica" class="hero-image" alt="Planta de portada" fetchpriority="high" hidden></div>
             <div class="hero-content">
                 <p class="eyebrow">NATURALEZA PARA TU ESPACIO</p>
                 <h1 id="titulo-portada-publico">Encuentra la planta ideal para ti</h1>
                 <p id="subtitulo-portada-publico">Explora nuestro catálogo y consulta directamente por WhatsApp.</p>
                 <a class="btn" href="#catalogo">Explorar plantas</a>
+            </div>
+            <div id="hero-scrub" class="hero-scrub" hidden><div id="hero-pista" class="hero-pista"></div></div>
+            <div id="hero-contador" class="hero-contador" aria-label="Seleccionar fotografía de portada" hidden></div>
             </div>
         </section>
         <section class="section vivero-historia" id="conoce-vivero">
@@ -256,13 +271,13 @@
         </label>
       </div>
       <div class="cover-image-editor">
-        <label>Imagen de portada
-          <input id="imagen-portada" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+        <label>Fotografías de portada (máximo 4)
+          <input id="imagen-portada" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
         </label>
-        <img id="vista-imagen-portada" class="cover-preview" alt="Vista previa de la imagen de portada" hidden>
-        <p class="muted">Una sola imagen principal. Máximo 5 MB. Recomendado: PNG o WebP vertical con fondo transparente.</p>
+        <p class="muted">Máximo 5 MB cada una. Con 2 o más, las fotos se deslizan solas. El título y la descripción de cada foto son opcionales.</p>
       </div>
     </div>
+    <div id="portada-fotos-editor" class="vivero-admin-gallery portada-admin-gallery"></div>
     <div class="actions">
       <button id="guardar-portada" class="btn" type="submit">Guardar cambios</button>
       <button id="cancelar-portada" type="button">Cancelar</button>
@@ -380,7 +395,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabaseClient.js"></script>
-<script src="app.js?v=6" defer></script>
+<script src="assets/portada-scrub.js?v=2" defer></script>
+<script src="app.js?v=7" defer></script>
 <script src="assets/public-v13.js" defer></script>
 </body>
 </html>

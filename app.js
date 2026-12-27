@@ -711,21 +711,34 @@ $('planta-form').addEventListener('submit', async (e) => {
 });
 
 // Portada pública y editor administrativo
-let portadaActual = { titulo: '', subtitulo: '', imagen_url: '' };
-let nuevaImagenPortada = null;
+const PORTADA_MAX_FOTOS = 4;
+let portadaActual = { titulo: '', subtitulo: '', imagen_url: '', imagenes: [] };
+let borradorPortada = [];
+
+// Acepta la lista nueva (imagenes) o la imagen única anterior (imagen_url).
+function fotosPortada(portada) {
+    const lista = Array.isArray(portada.imagenes)
+        ? portada.imagenes
+        : [{ url: portada.imagen_url }];
+    return lista.filter(f => f && f.url).slice(0, PORTADA_MAX_FOTOS)
+        .map(f => ({ url: f.url, titulo: f.titulo || '', descripcion: f.descripcion || '' }));
+}
 
 function aplicarPortada(portada) {
     if (!portada) return;
     portadaActual = {
         titulo: portada.titulo || '',
         subtitulo: portada.subtitulo || '',
-        imagen_url: portada.imagen_url || ''
+        imagen_url: portada.imagen_url || '',
+        imagenes: fotosPortada(portada)
     };
     if (portadaActual.titulo) $('titulo-portada-publico').textContent = portadaActual.titulo;
     if (portadaActual.subtitulo) $('subtitulo-portada-publico').textContent = portadaActual.subtitulo;
     const img = $('imagen-portada-publica');
-    if (portadaActual.imagen_url) {
-        img.src = portadaActual.imagen_url;
+    const conScroll = window.portadaScrub(portadaActual.imagenes);
+    const unica = conScroll ? '' : portadaActual.imagenes[0]?.url;
+    if (unica) {
+        img.src = unica;
         img.hidden = false;
         $('inicio').classList.add('has-cover-image');
     } else {
@@ -740,7 +753,7 @@ async function cargarPortadaPublica() {
     try {
         const { data, error } = await supabaseClient
             .from('configuracion_web')
-            .select('titulo, subtitulo, imagen_url')
+            .select('*')
             .eq('id', 1)
             .maybeSingle();
         if (error) throw error;
@@ -750,29 +763,47 @@ async function cargarPortadaPublica() {
     }
 }
 
+function liberarVistasPortada() {
+    borradorPortada.forEach(f => { if (f.preview) URL.revokeObjectURL(f.preview); });
+}
+
+function reiniciarBorradorPortada() {
+    liberarVistasPortada();
+    borradorPortada = portadaActual.imagenes.map(f => ({ ...f }));
+    $('imagen-portada').value = '';
+    $('titulo-portada').value = portadaActual.titulo || '';
+    $('subtitulo-portada').value = portadaActual.subtitulo || '';
+    renderEditorPortada();
+}
+
+function renderEditorPortada() {
+    $('portada-fotos-editor').innerHTML = borradorPortada.map((foto, i) => `
+      <article class="vivero-admin-photo">
+        <img src="${escapar(foto.preview || foto.url)}" alt="Fotografía ${i + 1} de portada">
+        <p>Fotografía ${i + 1}${foto.file ? ' · Nueva' : ''}</p>
+        <label>Título <input type="text" maxlength="40" data-portada-texto="titulo" data-i="${i}" value="${escapar(foto.titulo || '')}"></label>
+        <label>Descripción <input type="text" maxlength="90" data-portada-texto="descripcion" data-i="${i}" value="${escapar(foto.descripcion || '')}"></label>
+        <div class="vivero-admin-photo-actions">
+          <button type="button" data-vivero-subir data-portada-mover="-1" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Mover antes">←</button>
+          <button type="button" data-vivero-bajar data-portada-mover="1" data-i="${i}" ${i === borradorPortada.length - 1 ? 'disabled' : ''} aria-label="Mover después">→</button>
+          <button type="button" class="btn-danger" data-portada-quitar data-i="${i}">Eliminar</button>
+        </div>
+      </article>`).join('') || '<p class="muted">No hay fotografías. Se mostrará la ilustración de ejemplo.</p>';
+}
+
 async function cargarPortadaAdmin() {
     if (!sesionAdmin) return;
     $('mensaje-portada').textContent = 'Cargando configuración…';
-    nuevaImagenPortada = null;
-    $('imagen-portada').value = '';
     try {
         if (MODO_DEMO) throw Error('Supabase no está configurado.');
         const { data, error } = await supabaseClient
             .from('configuracion_web')
-            .select('titulo, subtitulo, imagen_url')
+            .select('*')
             .eq('id', 1)
             .single();
         if (error) throw error;
-        portadaActual = data;
-        $('titulo-portada').value = data.titulo || '';
-        $('subtitulo-portada').value = data.subtitulo || '';
-        if (data.imagen_url) {
-            $('vista-imagen-portada').src = data.imagen_url;
-            $('vista-imagen-portada').hidden = false;
-        } else {
-            $('vista-imagen-portada').removeAttribute('src');
-            $('vista-imagen-portada').hidden = true;
-        }
+        aplicarPortada(data);
+        reiniciarBorradorPortada();
         $('mensaje-portada').textContent = '';
     } catch (e) {
         $('mensaje-portada').textContent = 'No se pudo cargar la portada. Comprueba que ejecutaste la migración SQL de portada.';
@@ -780,38 +811,41 @@ async function cargarPortadaAdmin() {
     }
 }
 
-function cancelarEdicionPortada() {
-    nuevaImagenPortada = null;
-    $('imagen-portada').value = '';
-    $('titulo-portada').value = portadaActual.titulo || '';
-    $('subtitulo-portada').value = portadaActual.subtitulo || '';
-
-    const imagen = $('vista-imagen-portada');
-    if (portadaActual.imagen_url) {
-        imagen.src = portadaActual.imagen_url;
-        imagen.hidden = false;
-    } else {
-        imagen.removeAttribute('src');
-        imagen.hidden = true;
-    }
+$('cancelar-portada').addEventListener('click', () => {
+    reiniciarBorradorPortada();
     $('mensaje-portada').textContent = 'Cambios descartados.';
-}
-$('cancelar-portada').addEventListener('click', cancelarEdicionPortada);
+});
 
 $('imagen-portada').addEventListener('change', () => {
-    const file = $('imagen-portada').files?.[0];
-    nuevaImagenPortada = file || null;
-    if (!file) return;
-    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
-        $('mensaje-portada').textContent = 'Selecciona una imagen válida de máximo 5 MB.';
-        $('imagen-portada').value = '';
-        nuevaImagenPortada = null;
-        return;
+    const archivos = [...($('imagen-portada').files || [])];
+    $('imagen-portada').value = '';
+    let aviso = 'Vista previa lista. Recuerda guardar los cambios.';
+    for (const file of archivos) {
+        if (borradorPortada.length >= PORTADA_MAX_FOTOS) { aviso = `La portada admite máximo ${PORTADA_MAX_FOTOS} fotografías. Elimina una para agregar otra.`; break; }
+        if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) { aviso = `"${file.name}" no es válida o supera 5 MB.`; continue; }
+        borradorPortada.push({ file, preview: URL.createObjectURL(file), titulo: '', descripcion: '' });
     }
-    const previewUrl = URL.createObjectURL(file);
-    $('vista-imagen-portada').src = previewUrl;
-    $('vista-imagen-portada').hidden = false;
-    $('mensaje-portada').textContent = 'Vista previa lista. Recuerda guardar los cambios.';
+    $('mensaje-portada').textContent = aviso;
+    renderEditorPortada();
+});
+
+$('portada-fotos-editor').addEventListener('input', e => {
+    const campo = e.target.dataset.portadaTexto;
+    if (campo) borradorPortada[Number(e.target.dataset.i)][campo] = e.target.value;
+});
+
+$('portada-fotos-editor').addEventListener('click', e => {
+    const boton = e.target.closest('[data-portada-mover], [data-portada-quitar]');
+    if (!boton) return;
+    const i = Number(boton.dataset.i);
+    if (boton.dataset.portadaMover) {
+        const destino = i + Number(boton.dataset.portadaMover);
+        [borradorPortada[i], borradorPortada[destino]] = [borradorPortada[destino], borradorPortada[i]];
+    } else {
+        const [foto] = borradorPortada.splice(i, 1);
+        if (foto.preview) URL.revokeObjectURL(foto.preview);
+    }
+    renderEditorPortada();
 });
 
 async function subirImagenPortada(file) {
@@ -824,33 +858,36 @@ $('portada-form').addEventListener('submit', async (e) => {
     const boton = $('guardar-portada');
     boton.disabled = true;
     $('mensaje-portada').textContent = 'Guardando cambios…';
+    if (boton.dataset.guardando === "true") return;
+    boton.dataset.guardando = "true";
+    const borrador = borradorPortada.map(f => ({ ...f }));
     try {
         if (MODO_DEMO) throw Error('Supabase no está configurado.');
         const titulo = $('titulo-portada').value.trim();
         const subtitulo = $('subtitulo-portada').value.trim();
         if (!titulo || !subtitulo) throw Error('Completa el título y el subtítulo.');
-        let imagen_url = portadaActual.imagen_url || '';
-        if (nuevaImagenPortada) imagen_url = await subirImagenPortada(nuevaImagenPortada);
-        const imagenAnterior = portadaActual.imagen_url || '';
-        const { error } = await supabaseClient
-            .from('configuracion_web')
-            .update({ titulo, subtitulo, imagen_url })
-            .eq('id', 1);
-        if (error) throw error;
-        if (nuevaImagenPortada && imagenAnterior && imagenAnterior !== imagen_url) {
-            try { await eliminarFotoStorage(imagenAnterior); }
-            catch (storageError) { console.warn('Portada guardada; no se pudo borrar la imagen anterior:', storageError); }
+        const imagenes = [];
+        for (const foto of borrador) {
+            let url = foto.url;
+            if (foto.file) url = await subirImagenPortada(foto.file);
+            imagenes.push({ url, titulo: foto.titulo.trim(), descripcion: foto.descripcion.trim() });
         }
-        portadaActual = { titulo, subtitulo, imagen_url };
-        aplicarPortada(portadaActual);
-        nuevaImagenPortada = null;
-        $('imagen-portada').value = '';
+        const imagen_url = imagenes[0]?.url || '';
+        const { data, error } = await supabaseClient
+            .from('configuracion_web')
+            .update({ titulo, subtitulo, imagen_url, imagenes })
+            .eq('id', 1).select('id').single();
+        if (error) throw error;
+        if (!data || data.id !== 1) throw Error("No se confirmó el guardado de la portada.");
+        aplicarPortada({ titulo, subtitulo, imagen_url, imagenes });
+        reiniciarBorradorPortada();
         $('mensaje-portada').textContent = 'Portada actualizada correctamente.';
     } catch (err) {
         $('mensaje-portada').textContent = err.message || 'No se pudo guardar la portada.';
         console.error(err);
     } finally {
         boton.disabled = false;
+        delete boton.dataset.guardando;
     }
 });
 

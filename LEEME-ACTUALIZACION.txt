@@ -1,0 +1,7 @@
+Vivero Web principal — carrusel y vista previa al compartir
+1. Ejecuta actualizacion-portada.sql en el SQL Editor del Supabase principal antes de publicar. Conserva la imagen existente y no cambia las políticas.
+2. Copia los archivos de esta carpeta a tu repositorio principal existente (conserva tu .git) y publica en Vercel.
+3. Verifica que la URL principal sea https://viveroweb12.vercel.app/; si no, modifica og:url y og:image en index.html.
+4. Prueba el panel con tu cuenta habitual: agrega, ordena, elimina fotos de la portada y guarda; recarga en otro navegador.
+5. Las fotos retiradas se conservan en Storage para evitar borrar referencias compartidas o tras respuestas inciertas.
+La vista previa al compartir usa assets/vista-previa.jpg. No incluye un botón de compartir nuevo porque el ZIP público solo incorpora metadatos de vista previa.

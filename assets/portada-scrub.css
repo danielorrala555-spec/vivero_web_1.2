@@ -1,0 +1,22 @@
+/* Portada con 2 a 4 fotos: carrusel grande a la derecha */
+.hero-pin{display:contents}
+.hero-contador[hidden],.hero-scrub[hidden]{display:none!important}
+main .hero.is-carrusel .hero-visual{display:none}
+.hero-scrub{position:absolute;inset:0 0 0 auto;width:65%;overflow:hidden;z-index:0;-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.2) 12%,rgba(0,0,0,.65) 30%,#000 53%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.2) 12%,rgba(0,0,0,.65) 30%,#000 53%)}
+.hero-pista{display:flex;width:100%;height:100%;will-change:transform}
+.hero-diapositiva{position:relative;flex:0 0 100%;height:100%;margin:0}
+.hero-diapositiva img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-diapositiva figcaption{position:absolute;left:53%;right:24px;bottom:48px;display:grid;gap:2px;color:#fff;text-shadow:0 1px 8px #000c}
+.hero-diapositiva figcaption strong{font-size:20px}
+.hero-diapositiva figcaption span{font-size:14px}
+.hero-contador{position:absolute;z-index:3;bottom:14px;right:32.5%;transform:translateX(50%);display:flex;gap:6px}
+.hero-contador button{width:28px;height:20px;padding:0;border:0;background:transparent;cursor:pointer}
+.hero-contador button::before{content:'';display:block;height:4px;border-radius:4px;background:#ffffff80;box-shadow:0 1px 4px #0008}
+.hero-contador button[aria-current="true"]::before{background:#efb64d}
+@media(max-width:760px){
+  main .hero.is-carrusel{grid-template-rows:auto 1fr;align-content:start;min-height:clamp(550px,135vw,740px)}
+  main .hero.is-carrusel .hero-content{padding-bottom:30px}
+  .hero-scrub{inset:auto 0 0;width:100%;height:52%;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.25) 12%,#000 36%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.25) 12%,#000 36%)}
+  .hero-diapositiva figcaption{left:20px}
+  .hero-contador{right:50%}
+}
